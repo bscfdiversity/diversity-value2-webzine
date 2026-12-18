@@ -16,32 +16,69 @@ body{font-family:'BusanDandi','Malgun Gothic',sans-serif}
 @media(prefers-reduced-motion:reduce){.toc-row>span{transition:none}}
 
 .toc-hit,.toc-hit:hover,.toc-hit:focus,.toc-hit:focus-visible{background:transparent!important;outline:none!important;box-shadow:none!important;cursor:pointer}.toc-hit span,.toc-hit:hover span,.toc-hit:focus-visible span{visibility:hidden!important; background:transparent!important;text-shadow:none!important}
+
+.player{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden;color:white}
+.player[open]{display:grid;place-items:center}
+.player::backdrop{background:rgba(0,0,0,.88);backdrop-filter:none}
+.player video{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:85vw;max-height:80dvh;margin:0;background:#000;object-fit:contain}
+.player #close{position:absolute;top:17px;right:16px;z-index:3;width:48px;height:48px;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:white;font-size:30px;line-height:1;padding:0;display:grid;place-items:center}
+.player #close:hover,.player #close:focus-visible{background:#ffdf36;color:#19161b}
+.player .video-hint{position:absolute;bottom:14px;left:60px;right:60px;text-align:center;color:#ffffffaa;font-size:14px;line-height:1.4;margin:0;pointer-events:none;font-family:'BusanDandi','Malgun Gothic',sans-serif}
+@media(max-width:700px){.player video{max-width:94vw;max-height:76dvh}.player #close{width:40px;height:40px;top:10px;right:10px}.player .video-hint{font-size:12px;left:12px;right:12px;bottom:16px}}
+
+/* Mobile layout based on the reference; desktop remains unchanged. */
+@media(max-width:700px){
+  #book{inset:0}
+  .page{width:min(100vw,calc((100dvh - 124px)*.75));aspect-ratio:3/4}
+  .controls{top:10px;right:10px;gap:7px}
+  .pill{height:42px;padding:0 13px;font-size:15px;border-color:#ffffff40}
+  #menu{width:42px;height:42px}
+  #menu svg{width:23px;height:23px;stroke-width:2.2}
+  .arrow{top:auto;bottom:max(20px,env(safe-area-inset-bottom));transform:none;width:52px;height:48px;border:0;background:transparent;color:#ffffffb8;border-radius:0}
+  #left{left:5px}#right{right:5px}
+  .arrow svg{display:none}
+  .arrow::after{font-family:Arial,sans-serif;font-size:30px;line-height:1;font-weight:400}
+  #left::after{content:'←'}#right::after{content:'→'}
+  .arrow:hover:not(:disabled),.arrow:focus-visible:not(:disabled){background:transparent;color:#ffdf36}
+  .toc{width:88vw;max-width:460px;padding:24px 23px 22px;border:2px solid #19161b;border-radius:8px;box-shadow:8px 8px 0 #ffdf36;max-height:85dvh}
+  .toc header{padding:5px 0 23px;align-items:center}
+  .toc h2{font-size:27px;font-weight:500;letter-spacing:-.5px}
+  .toc header button{font-size:29px;padding:0 7px}
+  .toc-row{grid-template-columns:39px minmax(0,1fr) 24px;gap:12px;padding:15px 2px;min-height:60px}
+  .toc-number{font-size:17px;font-weight:500}
+  .toc-label{font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+  .toc-arrow{font-size:23px}
+  .toc::backdrop{background:#17141a99;backdrop-filter:blur(7px)}
+}
+@media(max-width:380px){.toc{padding:19px 18px}.toc-label{font-size:14px}.toc-row{gap:8px;grid-template-columns:32px minmax(0,1fr) 20px;min-height:54px}}
+@media(max-width:700px) and (max-height:500px){.page{width:min(100vw,calc((100dvh - 72px)*.75))}.arrow{bottom:3px}.controls{top:4px}.toc{max-height:88dvh}}
 </style></head><body>
 <main id="book" aria-label="웹진 페이지"></main>
 <div class="controls"><span id="count" class="pill" aria-live="polite"></span><button id="menu" class="round" aria-label="목차 열기" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button></div>
 <button id="left" class="round arrow" aria-label="이전 페이지"><svg viewBox="0 0 24 24"><path d="m15 3-8 9 8 9"/></svg></button>
 <button id="right" class="round arrow" aria-label="다음 페이지"><svg viewBox="0 0 24 24"><path d="m9 3 8 9-8 9"/></svg></button>
 <dialog id="toc" class="toc" aria-labelledby="toc-title"><header><h2 id="toc-title">CONTENTS</h2><button id="toc-close" aria-label="목차 닫기">×</button></header><nav id="toc-list" aria-label="목차"></nav></dialog>
-<dialog id="player" class="player"><header><strong id="vt"></strong><button id="close" aria-label="영상 닫기">닫기 ×</button></header><video id="video" controls playsinline preload="metadata"></video></dialog>
+<dialog id="player" class="player"><button id="close" aria-label="영상 닫기">×</button><video id="video" controls playsinline preload="metadata"></video><p class="video-hint">영상 바깥의 왼쪽·오른쪽을 클릭하면 이전·다음 페이지로 이동합니다.</p></dialog>
 <script>
 const N=57,$=id=>document.getElementById(id),book=$('book');
 const clamp=n=>Math.max(1,Math.min(N,Math.trunc(n)||1));
 let current=clamp(Number(location.hash.match(/page=(\d+)/)?.[1]));
 const sections=[[3,'문화다양성 가치확산 프로젝트 2회차 소개'],[8,'문화다양성 전시'],[19,'문화다양성 토크'],[30,'문화다양성 영화제'],[40,'문화다양성 투어'],[52,'문화다양성 캠페인']];
-const clips=[{file:'teaser',title:'문화다양성 가치확산 프로젝트 티저영상',x:18.6,y:21.75,w:17.4,h:22.2},{file:'sketch',title:'문화다양성 가치확산 프로젝트 2회차 스케치 영상',x:32.4,y:61.35,w:30.9,h:14.8}];
+const clips=[{file:'teaser',title:'문화다양성 가치확산 프로젝트 2회차 티저영상',x:16.9,y:20.85,w:19.5,h:24.9},{file:'sketch',title:'문화다양성 가치확산 프로젝트 2회차 스케치 영상',x:28.1,y:60.1,w:36.5,h:17.5}];
 const coords=[[16.5,24,48,9],[37,36,49,9],[16,48,49,9],[32,59,49,9],[13,71,49,9],[38,81,49,9]];
-function render(){book.replaceChildren();const page=document.createElement('div');page.className='page';const img=new Image();img.src='pages/page'+String(current).padStart(2,'0')+'.jpg';img.alt=current+'페이지';img.draggable=false;page.append(img);
+function render(){book.replaceChildren();const page=document.createElement('div');page.className='page';const img=new Image();img.src='pages/page'+String(current).padStart(2,'0')+'.jpg?v=261217';img.alt=current+'페이지';img.draggable=false;page.append(img);
 if(current===7)for(const c of clips){const b=document.createElement('button');b.className='hot';b.style.cssText=`left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%`;b.setAttribute('aria-label',c.title+' 재생');b.innerHTML='<span>▶</span>';b.onclick=()=>play(c);page.append(b)}
 if(current===2)sections.forEach(([n,t],i)=>{const [x,y,w,h]=coords[i],b=document.createElement('button');b.className='toc-hit';b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.setAttribute('aria-label',t+' '+n+'페이지로 이동');const s=document.createElement('span');s.textContent=t;b.append(s);b.onclick=()=>go(n);page.append(b)});
 book.append(page);$('count').textContent=current+' / '+N;$('left').disabled=current===1;$('right').disabled=current===N;history.replaceState(null,'','#page='+current);
-for(const n of [current-1,current+1])if(n>=1&&n<=N){const p=new Image();p.src='pages/page'+String(n).padStart(2,'0')+'.jpg'}}
+for(const n of [current-1,current+1])if(n>=1&&n<=N){const p=new Image();p.src='pages/page'+String(n).padStart(2,'0')+'.jpg?v=261217'}}
 function go(n){current=clamp(n);render()}function step(d){go(current+d)}
 $('left').onclick=()=>step(-1);$('right').onclick=()=>step(1);
 for(const [n,t] of sections){const b=document.createElement('button');b.className='toc-row';b.innerHTML=`<span class="toc-number">${String(n).padStart(2,'0')}</span><span class="toc-label">${t}</span><span class="toc-arrow" aria-hidden="true">→</span>`;b.onclick=()=>{$('toc').close();go(n)};$('toc-list').append(b)}
 $('menu').onclick=()=>{$('toc').showModal();$('menu').setAttribute('aria-expanded','true')};$('toc-close').onclick=()=>$('toc').close();$('toc').addEventListener('close',()=>$('menu').setAttribute('aria-expanded','false'));
-function play(c){$('vt').textContent=c.title;$('video').src='videos/'+c.file+'.mp4';$('player').showModal();$('video').play().catch(()=>{})}
+function play(c){$('video').setAttribute('aria-label',c.title);$('video').src='videos/'+c.file+'.mp4?v=261217';$('player').showModal();$('video').play().catch(()=>{})}
 $('close').onclick=()=>$('player').close();$('player').addEventListener('close',()=>{$('video').pause();$('video').removeAttribute('src');$('video').load()});
-for(const d of [$('toc'),$('player')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+for(const d of [$('toc')])d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+$('player').addEventListener('click',e=>{if(e.target!==$('player'))return;const r=$('video').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right){$('player').close();step(e.clientX<r.left?-1:1)}});
 document.addEventListener('keydown',e=>{if($('player').open||$('toc').open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 let suppressClickUntil=0;book.addEventListener('click',e=>{if(Date.now()<suppressClickUntil||e.target.closest('button')||!e.target.matches('.page img'))return;const r=e.target.getBoundingClientRect();step(e.clientX<r.left+r.width/2?-1:1)});let x=0,y=0;book.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});book.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){suppressClickUntil=Date.now()+450;step(dx<0?1:-1)}},{passive:true});window.addEventListener('hashchange',()=>go(Number(location.hash.match(/page=(\d+)/)?.[1])));render();
 </script></body></html>
